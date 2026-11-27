@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Query Dashboards</title>
+<style>
+    :root {
+        --primary:   #2E5E8C;
+        --secondary: #E07B54;
+        --bg:        #F4F7F6;
+        --border:    #E1E5EA;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0; padding: 0; height: 100%;
+        background: var(--bg);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+    }
+
+    /* ── Шапка с вкладками ── */
+    .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 28px;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        position: sticky; top: 0; z-index: 10;
+    }
+    .topbar .brand {
+        display: flex; align-items: center; gap: 10px;
+    }
+    .topbar .brand-dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--primary);
+    }
+    .topbar .brand-title {
+        font-size: 1.05rem; font-weight: 700; color: var(--primary);
+        letter-spacing: 0.2px;
+    }
+    .tabs {
+        display: flex; gap: 8px;
+    }
+    .tab-btn {
+        padding: 9px 18px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: #333;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+        background: #F2F6FA;
+        border-color: #C9D4E0;
+    }
+    .tab-btn.active {
+        background: var(--primary);
+        color: #fff;
+        border-color: var(--primary);
+    }
+
+    /* ── Контейнер с iframe ── */
+    .frame-wrap {
+        height: calc(100vh - 63px);   /* 63px ≈ высота шапки */
+        width: 100%;
+    }
+    .frame-wrap iframe {
+        width: 100%; height: 100%;
+        border: none; display: none;
+        background: var(--bg);
+    }
+    .frame-wrap iframe.active { display: block; }
+
+    @media (max-width: 640px) {
+        .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+        .frame-wrap { height: calc(100vh - 112px); }
+    }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Query Dashboards</span>
+    </div>
+    <nav class="tabs">
+        <button class="tab-btn active" data-target="dash-analysis">
+            Query Analysis
+        </button>
+        <button class="tab-btn" data-target="dash-examples">
+            Query Examples
+        </button>
+    </nav>
+</header>
+
+<div class="frame-wrap">
+    <iframe id="dash-analysis" class="active" src="./dashboard.html"
+            title="Query Analysis"></iframe>
+    <iframe id="dash-examples" src="./examples.html"
+            title="Query Examples"></iframe>
+</div>
+
+<script>
+    const buttons = document.querySelectorAll(".tab-btn");
+    const frames  = document.querySelectorAll(".frame-wrap iframe");
+
+    buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            buttons.forEach(b => b.classList.remove("active"));
+            frames.forEach(f => f.classList.remove("active"));
+
+            btn.classList.add("active");
+            const targetId = btn.dataset.target;
+            const frame = document.getElementById(targetId);
+            if (frame) frame.classList.add("active");
+
+            // запоминаем активную вкладку в hash, чтобы ссылкой можно было
+            // поделиться сразу с нужным дашбордом: index.html#dash-examples
+            history.replaceState(null, "", "#" + targetId);
+        });
+    });
+
+    // при загрузке — восстановить вкладку из hash
+    const initial = (location.hash || "").replace("#", "");
+    if (initial) {
+        const btn = document.querySelector(`.tab-btn[data-target="${initial}"]`);
+        const frame = document.getElementById(initial);
+        if (btn && frame) {
+            buttons.forEach(b => b.classList.remove("active"));
+            frames.forEach(f => f.classList.remove("active"));
+            btn.classList.add("active");
+            frame.classList.add("active");
+        }
+    }
+</script>
+
+</body>
+</html>
